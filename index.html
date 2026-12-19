@@ -29,7 +29,7 @@
     .menu-container { position: fixed; top: 15px; right: 20px; font-family: Arial, sans-serif; z-index: 100; }
     .dots-btn { background: none; border: none; color: #9ca3af; font-size: 26px; cursor: pointer; padding: 5px 10px; border-radius: 5px; }
     .dots-btn:hover { color: white; background: rgba(255, 255, 255, 0.1); }
-    .dropdown-menu { display: none; position: absolute; right: 0; top: 40px; background: #1f2937; border: 1px solid #374151; border-radius: 8px; min-width: 165px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden; }
+    .dropdown-menu { display: none; position: absolute; right: 0; top: 40px; background: #1f2937; border: 1px solid #374151; border-radius: 8px; min-width: 210px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden; }
     .dropdown-menu button { width: 100%; padding: 12px 15px; background: none; border: none; color: white; text-align: left; cursor: pointer; font-size: 14px; display: block; }
     .dropdown-menu button:hover { background: #374151; color: #38bdf8; }
 
@@ -38,6 +38,11 @@
     .mem-card { width: 70px; height: 70px; background: #374151; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 30px; cursor: pointer; user-select: none; }
     .mem-card.open { background: #1f2937; border: 2px solid #38bdf8; box-sizing: border-box; }
     .mem-card.matched { background: #065f46; border: 2px solid #10b981; box-sizing: border-box; }
+
+    /* Schere, Stein, Papier */
+    #rpsBoard { display: none; flex-direction: column; align-items: center; background: #111827; padding: 25px; border: 2px solid #38bdf8; border-radius: 8px; max-width: 90%; text-align: center; }
+    .rps-btn { font-size: 1.5rem; padding: 12px 20px; margin: 6px; cursor: pointer; border-radius: 10px; border: 2px solid #374151; background: #1f2937; color: white; }
+    .rps-btn:hover { background: #374151; border-color: #38bdf8; }
   </style>
 </head>
 <body>
@@ -49,6 +54,7 @@
       <button onclick="openGame('flappy')">🐦 Flappy Bird</button>
       <button onclick="openGame('snake')">🐍 Snake</button>
       <button onclick="openGame('memory')">🃏 Memory</button>
+      <button onclick="openGame('rps')">✌️ Schere, Stein, Papier</button>
     </div>
   </div>
 
@@ -56,7 +62,7 @@
 
   <p style="font-size: 16px; margin: 0;">
     und... klick diesen link 
-    <a href="https://youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">hier</a>
+    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">hier</a>
   </p>
 
   <footer style="position: fixed; bottom: 15px; right: 20px; font-family: Arial, sans-serif; font-size: 12px;">
@@ -78,9 +84,18 @@
     <p id="game-hint" style="color: #9ca3af; font-size: 13px; margin-top: 0;">Steuerung</p>
     <canvas id="gameCanvas" width="600" height="300" style="background: #111827; border: 2px solid #38bdf8; border-radius: 8px; max-width: 95%;"></canvas>
     <div id="memoryBoard"></div>
+    <div id="rpsBoard">
+      <div>
+        <button class="rps-btn" onclick="spielenRPS('Schere')">✌️ Schere</button>
+        <button class="rps-btn" onclick="spielenRPS('Stein')">✊ Stein</button>
+        <button class="rps-btn" onclick="spielenRPS('Papier')">✋ Papier</button>
+      </div>
+      <div id="rps-ergebnis" style="font-size: 1.2rem; margin-top: 15px; font-weight: bold;">Wähle eine Option!</div>
+      <p style="color: #9ca3af; margin-bottom: 0;">Punkte – Du: <span id="rps-du" style="color: white;">0</span> | Computer: <span id="rps-pc" style="color: white;">0</span></p>
+    </div>
     <button onclick="closeGame()" style="margin-top: 15px; padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Spiel schließen</button>
   </div>
 
-  <script src="games.js?v=4"></script>
+  <script src="games.js?v=5"></script>
 </body>
 </html>
