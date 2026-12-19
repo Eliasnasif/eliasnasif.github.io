@@ -10,58 +10,53 @@ let currentGame = null, gameRunning = false, gameOver = false, score = 0, frame 
 let dino = { x: 50, y: 240, w: 30, h: 30, dy: 0, jump: -11, grav: 0.6, ground: true }, obs = [], speed = 5;
 let bird = { x: 100, y: 150, r: 13, dy: 0, flap: -6.5, grav: 0.35 }, pipes = [];
 let snake = [], dir = { x: 20, y: 0 }, nextDir = { x: 20, y: 0 }, food = { x: 200, y: 140 }, tx = 0, ty = 0;
-let flipped = [], matched = 0, moves = 0, lockMem = false;
-let punkteDu = 0, punktePc = 0;
+let flipped = [], matched = 0, moves = 0, lockMem = false, punkteDu = 0, punktePc = 0;
 
 function openGame(type) {
   currentGame = type; gameRunning = false;
   document.getElementById('game-box').style.display = 'flex';
-  const titles = { dino: '🦖 Dino Runner', flappy: '🐦 Flappy Bird', snake: '🐍 Snake', memory: '🃏 Memory', rps: '✌️ Schere, Stein, Papier' };
-  const hints = { dino: '<b>Leertaste</b> oder <b>Tippen</b>!', flappy: '<b>Leertaste</b> oder <b>Tippen</b>!', snake: '<b>Pfeiltasten / WASD</b> oder <b>Wischen</b>!', memory: 'Finde alle 8 Paare! Züge: 0', rps: 'Tritt gegen den Computer an!' };
+  const titles = { dino: '🦖 Dino Runner', flappy: '🐦 Flappy Bird', snake: '🐍 Snake', memory: '🃏 Memory', rps: '✌️ Schere, Stein, Papier', ttt: '❌ Tic Tac Toe', color: '🎨 Farben erraten' };
+  const hints = { dino: '<b>Leertaste</b> oder <b>Tippen</b>!', flappy: '<b>Leertaste</b> oder <b>Tippen</b>!', snake: '<b>Pfeiltasten / WASD</b> oder <b>Wischen</b>!', memory: 'Finde alle 8 Paare! Züge: 0', rps: 'Tritt gegen den Computer an!', ttt: 'Bringe 3 Symbole in eine Reihe!', color: 'Mische die Farbe links nach!' };
   document.getElementById('game-title').innerText = titles[type];
   document.getElementById('game-hint').innerHTML = hints[type];
 
   canvas.style.display = 'none'; memBoard.style.display = 'none'; rpsBoard.style.display = 'none';
+  if (document.getElementById('tttBoard')) document.getElementById('tttBoard').style.display = 'none';
+  if (document.getElementById('colorBoard')) document.getElementById('colorBoard').style.display = 'none';
+
   if (type === 'memory') { memBoard.style.display = 'grid'; initMemory(); }
   else if (type === 'rps') { rpsBoard.style.display = 'flex'; }
+  else if (type === 'ttt') { document.getElementById('tttBoard').style.display = 'flex'; initTTT(); }
+  else if (type === 'color') { document.getElementById('colorBoard').style.display = 'flex'; initColorGame(); }
   else { canvas.style.display = 'block'; resetGame(); gameRunning = true; loop(); }
 }
 function closeGame() { document.getElementById('game-box').style.display = 'none'; gameRunning = false; }
 
 function spielenRPS(wahl) {
-  const optionen = ['Schere', 'Stein', 'Papier'];
-  const pcWahl = optionen[Math.floor(Math.random() * 3)];
+  const pcWahl = ['Schere', 'Stein', 'Papier'][Math.floor(Math.random() * 3)];
   let text = `Computer wählt ${pcWahl}. `;
   if (wahl === pcWahl) text += 'Unentschieden!';
   else if ((wahl === 'Schere' && pcWahl === 'Papier') || (wahl === 'Stein' && pcWahl === 'Schere') || (wahl === 'Papier' && pcWahl === 'Stein')) { text += 'Du gewinnst! 🎉'; punkteDu++; }
   else { text += 'Computer gewinnt! 🤖'; punktePc++; }
   document.getElementById('rps-ergebnis').innerText = text;
-  document.getElementById('rps-du').innerText = punkteDu;
-  document.getElementById('rps-pc').innerText = punktePc;
+  document.getElementById('rps-du').innerText = punkteDu; document.getElementById('rps-pc').innerText = punktePc;
 }
 
 function initMemory() {
   memBoard.innerHTML = ''; flipped = []; matched = 0; moves = 0; lockMem = false;
-  const deck = ['🦖', '🐦', '🐍', '🚀', '🔥', '⚡', '🎮', '💎', '🦖', '🐦', '🐍', '🚀', '🔥', '⚡', '🎮', '💎'].sort(() => Math.random() - 0.5);
-  deck.forEach(sym => {
-    const card = document.createElement('div');
-    card.className = 'mem-card'; card.dataset.sym = sym; card.innerText = '?';
-    card.onclick = () => flipCard(card); memBoard.appendChild(card);
+  ['🦖','🐦','🐍','🚀','🔥','⚡','🎮','💎','🦖','🐦','🐍','🚀','🔥','⚡','🎮','💎'].sort(() => Math.random() - 0.5).forEach(sym => {
+    const c = document.createElement('div'); c.className = 'mem-card'; c.dataset.sym = sym; c.innerText = '?';
+    c.onclick = () => {
+      if (lockMem || c.classList.contains('open') || c.classList.contains('matched')) return;
+      c.classList.add('open'); c.innerText = c.dataset.sym; flipped.push(c);
+      if (flipped.length === 2) {
+        moves++; document.getElementById('game-hint').innerText = 'Finde alle 8 Paare! Züge: ' + moves;
+        if (flipped[0].dataset.sym === flipped[1].dataset.sym) { flipped.forEach(x => { x.classList.remove('open'); x.classList.add('matched'); }); flipped = []; matched++; if (matched === 8) document.getElementById('game-hint').innerHTML = `🎉 <b>Gewonnen in ${moves} Zügen!</b>`; }
+        else { lockMem = true; setTimeout(() => { flipped.forEach(x => { x.classList.remove('open'); x.innerText = '?'; }); flipped = []; lockMem = false; }, 700); }
+      }
+    };
+    memBoard.appendChild(c);
   });
-}
-
-function flipCard(card) {
-  if (lockMem || card.classList.contains('open') || card.classList.contains('matched')) return;
-  card.classList.add('open'); card.innerText = card.dataset.sym; flipped.push(card);
-  if (flipped.length === 2) {
-    moves++; document.getElementById('game-hint').innerText = 'Finde alle 8 Paare! Züge: ' + moves;
-    if (flipped[0].dataset.sym === flipped[1].dataset.sym) {
-      flipped.forEach(c => { c.classList.remove('open'); c.classList.add('matched'); }); flipped = []; matched++;
-      if (matched === 8) document.getElementById('game-hint').innerHTML = '🎉 <b>Gewonnen in ' + moves + ' Zügen!</b>';
-    } else {
-      lockMem = true; setTimeout(() => { flipped.forEach(c => { c.classList.remove('open'); c.innerText = '?'; }); flipped = []; lockMem = false; }, 750);
-    }
-  }
 }
 
 function resetGame() {
@@ -71,14 +66,12 @@ function resetGame() {
   else if (currentGame === 'snake') { snake = [{ x: 140, y: 140 }, { x: 120, y: 140 }, { x: 100, y: 140 }]; dir = nextDir = { x: 20, y: 0 }; spawnFood(); }
 }
 function spawnFood() { food = { x: Math.floor(Math.random() * 30) * 20, y: Math.floor(Math.random() * 15) * 20 }; }
-
 function action() {
   if (!gameRunning) return;
   if (gameOver) { resetGame(); loop(); return; }
   if (currentGame === 'dino' && dino.ground) { dino.dy = dino.jump; dino.ground = false; }
   else if (currentGame === 'flappy') bird.dy = bird.flap;
 }
-
 window.addEventListener('keydown', e => {
   if (!gameRunning) return;
   if (e.code === 'Space') { e.preventDefault(); action(); }
