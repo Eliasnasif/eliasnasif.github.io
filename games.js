@@ -4,39 +4,49 @@ function toggleMenu() {
 }
 window.addEventListener('click', e => { if (!e.target.matches('.dots-btn')) document.getElementById('dropdown').style.display = 'none'; });
 
-const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d'), memBoard = document.getElementById('memoryBoard');
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+const memBoard = document.getElementById('memoryBoard'), rpsBoard = document.getElementById('rpsBoard');
 let currentGame = null, gameRunning = false, gameOver = false, score = 0, frame = 0;
 let dino = { x: 50, y: 240, w: 30, h: 30, dy: 0, jump: -11, grav: 0.6, ground: true }, obs = [], speed = 5;
 let bird = { x: 100, y: 150, r: 13, dy: 0, flap: -6.5, grav: 0.35 }, pipes = [];
 let snake = [], dir = { x: 20, y: 0 }, nextDir = { x: 20, y: 0 }, food = { x: 200, y: 140 }, tx = 0, ty = 0;
 let flipped = [], matched = 0, moves = 0, lockMem = false;
+let punkteDu = 0, punktePc = 0;
 
 function openGame(type) {
   currentGame = type; gameRunning = false;
   document.getElementById('game-box').style.display = 'flex';
-  const titles = { dino: '🦖 Dino Runner', flappy: '🐦 Flappy Bird', snake: '🐍 Snake', memory: '🃏 Memory' };
-  const hints = { dino: '<b>Leertaste</b> oder <b>Tippen</b>!', flappy: '<b>Leertaste</b> oder <b>Tippen</b>!', snake: '<b>Pfeiltasten / WASD</b> oder <b>Wischen</b>!', memory: 'Finde alle 8 Paare! Züge: 0' };
+  const titles = { dino: '🦖 Dino Runner', flappy: '🐦 Flappy Bird', snake: '🐍 Snake', memory: '🃏 Memory', rps: '✌️ Schere, Stein, Papier' };
+  const hints = { dino: '<b>Leertaste</b> oder <b>Tippen</b>!', flappy: '<b>Leertaste</b> oder <b>Tippen</b>!', snake: '<b>Pfeiltasten / WASD</b> oder <b>Wischen</b>!', memory: 'Finde alle 8 Paare! Züge: 0', rps: 'Tritt gegen den Computer an!' };
   document.getElementById('game-title').innerText = titles[type];
   document.getElementById('game-hint').innerHTML = hints[type];
 
-  if (type === 'memory') {
-    canvas.style.display = 'none'; memBoard.style.display = 'grid'; initMemory();
-  } else {
-    memBoard.style.display = 'none'; canvas.style.display = 'block';
-    resetGame(); gameRunning = true; loop();
-  }
+  canvas.style.display = 'none'; memBoard.style.display = 'none'; rpsBoard.style.display = 'none';
+  if (type === 'memory') { memBoard.style.display = 'grid'; initMemory(); }
+  else if (type === 'rps') { rpsBoard.style.display = 'flex'; }
+  else { canvas.style.display = 'block'; resetGame(); gameRunning = true; loop(); }
 }
 function closeGame() { document.getElementById('game-box').style.display = 'none'; gameRunning = false; }
 
+function spielenRPS(wahl) {
+  const optionen = ['Schere', 'Stein', 'Papier'];
+  const pcWahl = optionen[Math.floor(Math.random() * 3)];
+  let text = `Computer wählt ${pcWahl}. `;
+  if (wahl === pcWahl) text += 'Unentschieden!';
+  else if ((wahl === 'Schere' && pcWahl === 'Papier') || (wahl === 'Stein' && pcWahl === 'Schere') || (wahl === 'Papier' && pcWahl === 'Stein')) { text += 'Du gewinnst! 🎉'; punkteDu++; }
+  else { text += 'Computer gewinnt! 🤖'; punktePc++; }
+  document.getElementById('rps-ergebnis').innerText = text;
+  document.getElementById('rps-du').innerText = punkteDu;
+  document.getElementById('rps-pc').innerText = punktePc;
+}
+
 function initMemory() {
   memBoard.innerHTML = ''; flipped = []; matched = 0; moves = 0; lockMem = false;
-  const emojis = ['🦖', '🐦', '🐍', '🚀', '🔥', '⚡', '🎮', '💎'];
-  const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+  const deck = ['🦖', '🐦', '🐍', '🚀', '🔥', '⚡', '🎮', '💎', '🦖', '🐦', '🐍', '🚀', '🔥', '⚡', '🎮', '💎'].sort(() => Math.random() - 0.5);
   deck.forEach(sym => {
     const card = document.createElement('div');
     card.className = 'mem-card'; card.dataset.sym = sym; card.innerText = '?';
-    card.onclick = () => flipCard(card);
-    memBoard.appendChild(card);
+    card.onclick = () => flipCard(card); memBoard.appendChild(card);
   });
 }
 
@@ -46,12 +56,10 @@ function flipCard(card) {
   if (flipped.length === 2) {
     moves++; document.getElementById('game-hint').innerText = 'Finde alle 8 Paare! Züge: ' + moves;
     if (flipped[0].dataset.sym === flipped[1].dataset.sym) {
-      flipped.forEach(c => { c.classList.remove('open'); c.classList.add('matched'); });
-      flipped = []; matched++;
+      flipped.forEach(c => { c.classList.remove('open'); c.classList.add('matched'); }); flipped = []; matched++;
       if (matched === 8) document.getElementById('game-hint').innerHTML = '🎉 <b>Gewonnen in ' + moves + ' Zügen!</b>';
     } else {
-      lockMem = true;
-      setTimeout(() => { flipped.forEach(c => { c.classList.remove('open'); c.innerText = '?'; }); flipped = []; lockMem = false; }, 750);
+      lockMem = true; setTimeout(() => { flipped.forEach(c => { c.classList.remove('open'); c.innerText = '?'; }); flipped = []; lockMem = false; }, 750);
     }
   }
 }
@@ -92,9 +100,7 @@ canvas.addEventListener('mousedown', action);
 
 function loop() {
   if (!gameRunning) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  frame++;
-
+  ctx.clearRect(0, 0, canvas.width, canvas.height); frame++;
   if (currentGame === 'dino') {
     ctx.strokeStyle = '#4b5563'; ctx.beginPath(); ctx.moveTo(0, 270); ctx.lineTo(canvas.width, 270); ctx.stroke();
     dino.dy += dino.grav; dino.y += dino.dy; if (dino.y >= 240) { dino.y = 240; dino.dy = 0; dino.ground = true; }
@@ -123,7 +129,6 @@ function loop() {
     snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? '#4ade80' : '#22c55e'; ctx.fillRect(s.x + 1, s.y + 1, 18, 18); });
     ctx.fillStyle = 'white'; ctx.font = 'bold 18px Arial'; ctx.fillText('Punkte: ' + score, 15, 30);
   }
-
   if (gameOver) {
     ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = 'white'; ctx.font = 'bold 26px Arial'; ctx.textAlign = 'center'; ctx.fillText('GAME OVER!', canvas.width / 2, 135);
