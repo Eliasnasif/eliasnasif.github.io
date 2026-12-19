@@ -26,67 +26,21 @@
       100% { background-position: 0% 0%; }
     }
 
-    /* Drei-Punkte-Menü oben rechts */
-    .menu-container {
-      position: fixed;
-      top: 15px;
-      right: 20px;
-      font-family: Arial, sans-serif;
-      z-index: 100;
-    }
-
-    .dots-btn {
-      background: none;
-      border: none;
-      color: #9ca3af;
-      font-size: 26px;
-      cursor: pointer;
-      padding: 5px 10px;
-      border-radius: 5px;
-    }
-
-    .dots-btn:hover {
-      color: white;
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .dropdown-menu {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: 40px;
-      background: #1f2937;
-      border: 1px solid #374151;
-      border-radius: 8px;
-      min-width: 150px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    }
-
-    .dropdown-menu button {
-      width: 100%;
-      padding: 12px 15px;
-      background: none;
-      border: none;
-      color: white;
-      text-align: left;
-      cursor: pointer;
-      font-size: 14px;
-      border-radius: 8px;
-    }
-
-    .dropdown-menu button:hover {
-      background: #374151;
-      color: #38bdf8;
-    }
+    .menu-container { position: fixed; top: 15px; right: 20px; font-family: Arial, sans-serif; z-index: 100; }
+    .dots-btn { background: none; border: none; color: #9ca3af; font-size: 26px; cursor: pointer; padding: 5px 10px; border-radius: 5px; }
+    .dots-btn:hover { color: white; background: rgba(255, 255, 255, 0.1); }
+    .dropdown-menu { display: none; position: absolute; right: 0; top: 40px; background: #1f2937; border: 1px solid #374151; border-radius: 8px; min-width: 165px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden; }
+    .dropdown-menu button { width: 100%; padding: 12px 15px; background: none; border: none; color: white; text-align: left; cursor: pointer; font-size: 14px; display: block; }
+    .dropdown-menu button:hover { background: #374151; color: #38bdf8; }
   </style>
 </head>
 <body>
 
-  <!-- 3-Punkte-Menü oben rechts -->
   <div class="menu-container">
     <button class="dots-btn" onclick="toggleMenu()">&#8942;</button>
     <div id="dropdown" class="dropdown-menu">
-      <button onclick="openGame()">🦖 Dino Spiel</button>
+      <button onclick="openGame('dino')">🦖 Dino Runner</button>
+      <button onclick="openGame('flappy')">🐦 Flappy Bird</button>
     </div>
   </div>
 
@@ -94,184 +48,30 @@
 
   <p style="font-size: 16px; margin: 0;">
     und... klick diesen link 
-    <a href="https://youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">hier</a>
+    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">hier</a>
   </p>
 
-  <!-- Impressum unten rechts -->
   <footer style="position: fixed; bottom: 15px; right: 20px; font-family: Arial, sans-serif; font-size: 12px;">
     <a href="#" onclick="document.getElementById('impressum-box').style.display='flex'; return false;" style="color: #9ca3af; text-decoration: none;">Impressum</a>
   </footer>
 
-  <!-- Impressum-Fenster -->
   <div id="impressum-box" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); justify-content: center; align-items: center; font-family: Arial, sans-serif; padding: 20px; box-sizing: border-box; z-index: 200;">
     <div style="background: #1f2937; padding: 30px; border-radius: 10px; max-width: 450px; width: 100%; line-height: 1.6; text-align: left;">
       <h2 style="font-family: 'Arial Black', Gadget, sans-serif; margin-top: 0;">Impressum</h2>
-      <p><strong>Angaben gemäß § 5 DDG:</strong><br>
-      Elias Nasif Chamakhi<br>
-      Thomas-Mann-Platz 6<br>
-      09130 Chemnitz</p>
-      <p><strong>Kontakt:</strong><br>
-      Telefon: +49 15565452332<br>
-      E-Mail: nasifchamakhi@gmail.com</p>
-      <p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:</strong><br>
-      Elias Nasif Chamakhi<br>
-      Thomas-Mann-Platz 6<br>
-      09130 Chemnitz</p>
+      <p><strong>Angaben gemäß § 5 DDG:</strong><br>Elias Nasif Chamakhi<br>Thomas-Mann-Platz 6<br>09130 Chemnitz</p>
+      <p><strong>Kontakt:</strong><br>Telefon: +49 15565452332<br>E-Mail: nasifchamakhi@gmail.com</p>
+      <p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:</strong><br>Elias Nasif Chamakhi<br>Thomas-Mann-Platz 6<br>09130 Chemnitz</p>
       <button onclick="document.getElementById('impressum-box').style.display='none';" style="margin-top: 15px; padding: 8px 16px; background: #38bdf8; color: #000; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Schließen</button>
     </div>
   </div>
 
-  <!-- Dino-Spiel Overlay -->
   <div id="game-box" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.92); flex-direction: column; justify-content: center; align-items: center; font-family: Arial, sans-serif; z-index: 200;">
-    <h2 style="font-family: 'Arial Black', Gadget, sans-serif; margin-bottom: 5px;">🦖 Dino Runner</h2>
-    <p style="color: #9ca3af; font-size: 13px; margin-top: 0;">Drücke <b>Leertaste</b> oder <b>tippe</b> zum Springen!</p>
-    <canvas id="dinoCanvas" width="600" height="200" style="background: #111827; border: 2px solid #38bdf8; border-radius: 8px; max-width: 95%;"></canvas>
+    <h2 id="game-title" style="font-family: 'Arial Black', Gadget, sans-serif; margin-bottom: 5px;">Spiel</h2>
+    <p id="game-hint" style="color: #9ca3af; font-size: 13px; margin-top: 0;">Drücke <b>Leertaste</b> oder <b>tippe</b>!</p>
+    <canvas id="gameCanvas" width="600" height="300" style="background: #111827; border: 2px solid #38bdf8; border-radius: 8px; max-width: 95%;"></canvas>
     <button onclick="closeGame()" style="margin-top: 15px; padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Spiel schließen</button>
   </div>
 
-  <script>
-    function toggleMenu() {
-      const menu = document.getElementById('dropdown');
-      menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
-    }
-
-    // Menü schließen, wenn man daneben klickt
-    window.addEventListener('click', function(e) {
-      if (!e.target.matches('.dots-btn')) {
-        document.getElementById('dropdown').style.display = 'none';
-      }
-    });
-
-    // Dino Spiel Logik
-    const canvas = document.getElementById('dinoCanvas');
-    const ctx = canvas.getContext('2d');
-    let gameRunning = false;
-    let dino = { x: 50, y: 150, width: 30, height: 30, dy: 0, jumpPower: -11, gravity: 0.6, grounded: true };
-    let obstacles = [];
-    let score = 0;
-    let gameSpeed = 5;
-    let frame = 0;
-    let gameOver = false;
-
-    function openGame() {
-      document.getElementById('game-box').style.display = 'flex';
-      resetGame();
-      gameRunning = true;
-      updateGame();
-    }
-
-    function closeGame() {
-      document.getElementById('game-box').style.display = 'none';
-      gameRunning = false;
-    }
-
-    function resetGame() {
-      dino.y = 150;
-      dino.dy = 0;
-      dino.grounded = true;
-      obstacles = [];
-      score = 0;
-      gameSpeed = 5;
-      frame = 0;
-      gameOver = false;
-    }
-
-    function jump() {
-      if (gameOver) {
-        resetGame();
-        updateGame();
-        return;
-      }
-      if (dino.grounded) {
-        dino.dy = dino.jumpPower;
-        dino.grounded = false;
-      }
-    }
-
-    window.addEventListener('keydown', function(e) {
-      if (e.code === 'Space' && gameRunning) {
-        e.preventDefault();
-        jump();
-      }
-    });
-    canvas.addEventListener('touchstart', function(e) {
-      e.preventDefault();
-      jump();
-    });
-    canvas.addEventListener('mousedown', jump);
-
-    function updateGame() {
-      if (!gameRunning) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Boden
-      ctx.strokeStyle = '#4b5563';
-      ctx.beginPath();
-      ctx.moveTo(0, 180);
-      ctx.lineTo(canvas.width, 180);
-      ctx.stroke();
-
-      // Dino Bewegung
-      dino.dy += dino.gravity;
-      dino.y += dino.dy;
-      if (dino.y >= 150) {
-        dino.y = 150;
-        dino.dy = 0;
-        dino.grounded = true;
-      }
-
-      // Dino zeichnen
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
-
-      // Hindernisse erzeugen
-      frame++;
-      if (frame % Math.floor(Math.random() * 60 + 70) === 0) {
-        obstacles.push({ x: canvas.width, y: 155, width: 18, height: 25 });
-      }
-
-      // Hindernisse bewegen & zeichnen
-      ctx.fillStyle = '#ef4444';
-      for (let i = 0; i < obstacles.length; i++) {
-        let obs = obstacles[i];
-        obs.x -= gameSpeed;
-        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
-
-        // Kollision prüfen
-        if (dino.x < obs.x + obs.width &&
-            dino.x + dino.width > obs.x &&
-            dino.y < obs.y + obs.height &&
-            dino.y + dino.height > obs.y) {
-          gameOver = true;
-        }
-      }
-
-      obstacles = obstacles.filter(obs => obs.x + obs.width > 0);
-
-      // Punkte & Geschwindigkeit
-      score++;
-      if (score % 300 === 0) gameSpeed += 0.5;
-
-      ctx.fillStyle = 'white';
-      ctx.font = '16px Arial';
-      ctx.fillText('Punkte: ' + Math.floor(score / 5), 15, 25);
-
-      if (gameOver) {
-        ctx.fillStyle = 'rgba(0,0,0,0.7)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'white';
-        ctx.font = 'bold 24px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('GAME OVER!', canvas.width / 2, 95);
-        ctx.font = '14px Arial';
-        ctx.fillText('Drücke Leertaste oder tippe zum Neustarten', canvas.width / 2, 125);
-        ctx.textAlign = 'left';
-        return;
-      }
-
-      requestAnimationFrame(updateGame);
-    }
-  </script>
-
+  <script src="games.js"></script>
 </body>
 </html>
