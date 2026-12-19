@@ -41,6 +41,7 @@
     <div id="dropdown" class="dropdown-menu">
       <button onclick="openGame('dino')">🦖 Dino Runner</button>
       <button onclick="openGame('flappy')">🐦 Flappy Bird</button>
+      <button onclick="openGame('snake')">🐍 Snake</button>
     </div>
   </div>
 
@@ -67,7 +68,7 @@
 
   <div id="game-box" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.92); flex-direction: column; justify-content: center; align-items: center; font-family: Arial, sans-serif; z-index: 200;">
     <h2 id="game-title" style="font-family: 'Arial Black', Gadget, sans-serif; margin-bottom: 5px;">Spiel</h2>
-    <p id="game-hint" style="color: #9ca3af; font-size: 13px; margin-top: 0;">Drücke <b>Leertaste</b> oder <b>tippe</b>!</p>
+    <p id="game-hint" style="color: #9ca3af; font-size: 13px; margin-top: 0;">Steuerung</p>
     <canvas id="gameCanvas" width="600" height="300" style="background: #111827; border: 2px solid #38bdf8; border-radius: 8px; max-width: 95%;"></canvas>
     <button onclick="closeGame()" style="margin-top: 15px; padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Spiel schließen</button>
   </div>
