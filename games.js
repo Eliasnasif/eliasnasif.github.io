@@ -4,20 +4,57 @@ function toggleMenu() {
 }
 window.addEventListener('click', e => { if (!e.target.matches('.dots-btn')) document.getElementById('dropdown').style.display = 'none'; });
 
-const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d'), memBoard = document.getElementById('memoryBoard');
 let currentGame = null, gameRunning = false, gameOver = false, score = 0, frame = 0;
 let dino = { x: 50, y: 240, w: 30, h: 30, dy: 0, jump: -11, grav: 0.6, ground: true }, obs = [], speed = 5;
 let bird = { x: 100, y: 150, r: 13, dy: 0, flap: -6.5, grav: 0.35 }, pipes = [];
 let snake = [], dir = { x: 20, y: 0 }, nextDir = { x: 20, y: 0 }, food = { x: 200, y: 140 }, tx = 0, ty = 0;
+let flipped = [], matched = 0, moves = 0, lockMem = false;
 
 function openGame(type) {
-  currentGame = type;
+  currentGame = type; gameRunning = false;
   document.getElementById('game-box').style.display = 'flex';
-  document.getElementById('game-title').innerText = { dino: '🦖 Dino Runner', flappy: '🐦 Flappy Bird', snake: '🐍 Snake' }[type];
-  document.getElementById('game-hint').innerHTML = type === 'snake' ? '<b>Pfeiltasten / WASD</b> oder <b>Wischen</b>!' : '<b>Leertaste</b> oder <b>Tippen</b>!';
-  resetGame(); gameRunning = true; loop();
+  const titles = { dino: '🦖 Dino Runner', flappy: '🐦 Flappy Bird', snake: '🐍 Snake', memory: '🃏 Memory' };
+  const hints = { dino: '<b>Leertaste</b> oder <b>Tippen</b>!', flappy: '<b>Leertaste</b> oder <b>Tippen</b>!', snake: '<b>Pfeiltasten / WASD</b> oder <b>Wischen</b>!', memory: 'Finde alle 8 Paare! Züge: 0' };
+  document.getElementById('game-title').innerText = titles[type];
+  document.getElementById('game-hint').innerHTML = hints[type];
+
+  if (type === 'memory') {
+    canvas.style.display = 'none'; memBoard.style.display = 'grid'; initMemory();
+  } else {
+    memBoard.style.display = 'none'; canvas.style.display = 'block';
+    resetGame(); gameRunning = true; loop();
+  }
 }
 function closeGame() { document.getElementById('game-box').style.display = 'none'; gameRunning = false; }
+
+function initMemory() {
+  memBoard.innerHTML = ''; flipped = []; matched = 0; moves = 0; lockMem = false;
+  const emojis = ['🦖', '🐦', '🐍', '🚀', '🔥', '⚡', '🎮', '💎'];
+  const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+  deck.forEach(sym => {
+    const card = document.createElement('div');
+    card.className = 'mem-card'; card.dataset.sym = sym; card.innerText = '?';
+    card.onclick = () => flipCard(card);
+    memBoard.appendChild(card);
+  });
+}
+
+function flipCard(card) {
+  if (lockMem || card.classList.contains('open') || card.classList.contains('matched')) return;
+  card.classList.add('open'); card.innerText = card.dataset.sym; flipped.push(card);
+  if (flipped.length === 2) {
+    moves++; document.getElementById('game-hint').innerText = 'Finde alle 8 Paare! Züge: ' + moves;
+    if (flipped[0].dataset.sym === flipped[1].dataset.sym) {
+      flipped.forEach(c => { c.classList.remove('open'); c.classList.add('matched'); });
+      flipped = []; matched++;
+      if (matched === 8) document.getElementById('game-hint').innerHTML = '🎉 <b>Gewonnen in ' + moves + ' Zügen!</b>';
+    } else {
+      lockMem = true;
+      setTimeout(() => { flipped.forEach(c => { c.classList.remove('open'); c.innerText = '?'; }); flipped = []; lockMem = false; }, 750);
+    }
+  }
+}
 
 function resetGame() {
   score = 0; frame = 0; gameOver = false;
