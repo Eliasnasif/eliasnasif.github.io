@@ -3,42 +3,46 @@ function toggleMenu() {
   menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
 }
 
-window.addEventListener('click', function(e) {
-  if (!e.target.matches('.dots-btn')) {
-    document.getElementById('dropdown').style.display = 'none';
-  }
+window.addEventListener('click', e => {
+  if (!e.target.matches('.dots-btn')) document.getElementById('dropdown').style.display = 'none';
 });
 
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 let currentGame = null, gameRunning = false, gameOver = false, score = 0, frame = 0;
-let dino = { x: 50, y: 240, width: 30, height: 30, dy: 0, jumpPower: -11, gravity: 0.6, grounded: true };
-let obstacles = [], gameSpeed = 5;
-let bird = { x: 100, y: 150, radius: 13, dy: 0, flapPower: -6.5, gravity: 0.35 };
-let pipes = [];
+let dino = { x: 50, y: 240, width: 30, height: 30, dy: 0, jumpPower: -11, gravity: 0.6, grounded: true }, obstacles = [], gameSpeed = 5;
+let bird = { x: 100, y: 150, radius: 13, dy: 0, flapPower: -6.5, gravity: 0.35 }, pipes = [];
+let snake = [], snakeDir = { x: 20, y: 0 }, nextDir = { x: 20, y: 0 }, food = { x: 200, y: 140 }, touchStartX = 0, touchStartY = 0;
 
 function openGame(type) {
   currentGame = type;
   document.getElementById('game-box').style.display = 'flex';
-  document.getElementById('game-title').innerText = type === 'dino' ? '🦖 Dino Runner' : '🐦 Flappy Bird';
-  document.getElementById('game-hint').innerHTML = type === 'dino' ? 'Drücke <b>Leertaste</b> oder <b>tippe</b> zum Springen!' : 'Drücke <b>Leertaste</b> oder <b>tippe</b> zum Fliegen!';
+  const titles = { dino: '🦖 Dino Runner', flappy: '🐦 Flappy Bird', snake: '🐍 Snake' };
+  const hints = {
+    dino: 'Drücke <b>Leertaste</b> oder <b>tippe</b> zum Springen!',
+    flappy: 'Drücke <b>Leertaste</b> oder <b>tippe</b> zum Fliegen!',
+    snake: 'Steuere mit <b>Pfeiltasten / WASD</b> oder <b>Wischen</b>!'
+  };
+  document.getElementById('game-title').innerText = titles[type];
+  document.getElementById('game-hint').innerHTML = hints[type];
   resetGame();
   gameRunning = true;
   loop();
 }
 
-function closeGame() {
-  document.getElementById('game-box').style.display = 'none';
-  gameRunning = false;
-}
+function closeGame() { document.getElementById('game-box').style.display = 'none'; gameRunning = false; }
 
 function resetGame() {
   score = 0; frame = 0; gameOver = false;
-  if (currentGame === 'dino') {
-    dino.y = 240; dino.dy = 0; dino.grounded = true; obstacles = []; gameSpeed = 5;
-  } else {
-    bird.y = 150; bird.dy = 0; pipes = [];
+  if (currentGame === 'dino') { dino.y = 240; dino.dy = 0; dino.grounded = true; obstacles = []; gameSpeed = 5; }
+  else if (currentGame === 'flappy') { bird.y = 150; bird.dy = 0; pipes = []; }
+  else if (currentGame === 'snake') {
+    snake = [{ x: 140, y: 140 }, { x: 120, y: 140 }, { x: 100, y: 140 }];
+    snakeDir = { x: 20, y: 0 }; nextDir = { x: 20, y: 0 }; spawnFood();
   }
+}
+
+function spawnFood() {
+  food = { x: Math.floor(Math.random() * 30) * 20, y: Math.floor(Math.random() * 15) * 20 };
 }
 
 function action() {
@@ -48,8 +52,35 @@ function action() {
   else if (currentGame === 'flappy') { bird.dy = bird.flapPower; }
 }
 
-window.addEventListener('keydown', e => { if (e.code === 'Space' && gameRunning) { e.preventDefault(); action(); } });
-canvas.addEventListener('touchstart', e => { e.preventDefault(); action(); });
+window.addEventListener('keydown', e => {
+  if (!gameRunning) return;
+  if (e.code === 'Space') { e.preventDefault(); action(); }
+  if (currentGame === 'snake') {
+    if ((e.key === 'ArrowUp' || e.key === 'w') && snakeDir.y === 0) nextDir = { x: 0, y: -20 };
+    if ((e.key === 'ArrowDown' || e.key === 's') && snakeDir.y === 0) nextDir = { x: 0, y: 20 };
+    if ((e.key === 'ArrowLeft' || e.key === 'a') && snakeDir.x === 0) nextDir = { x: -20, y: 0 };
+    if ((e.key === 'ArrowRight' || e.key === 'd') && snakeDir.x === 0) nextDir = { x: 20, y: 0 };
+  }
+});
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (currentGame === 'snake' && !gameOver) { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }
+  else action();
+});
+
+canvas.addEventListener('touchend', e => {
+  if (currentGame !== 'snake' || gameOver) return;
+  let dx = e.changedTouches[0].clientX - touchStartX, dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    if (dx > 20 && snakeDir.x === 0) nextDir = { x: 20, y: 0 };
+    else if (dx < -20 && snakeDir.x === 0) nextDir = { x: -20, y: 0 };
+  } else {
+    if (dy > 20 && snakeDir.y === 0) nextDir = { x: 0, y: 20 };
+    else if (dy < -20 && snakeDir.y === 0) nextDir = { x: 0, y: -20 };
+  }
+});
+
 canvas.addEventListener('mousedown', action);
 
 function drawGameOver() {
@@ -65,7 +96,6 @@ function updateDino() {
   dino.dy += dino.gravity; dino.y += dino.dy;
   if (dino.y >= 240) { dino.y = 240; dino.dy = 0; dino.grounded = true; }
   ctx.fillStyle = '#38bdf8'; ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
-
   frame++;
   if (frame % Math.floor(Math.random() * 55 + 65) === 0) obstacles.push({ x: canvas.width, y: 245, width: 18, height: 25 });
   ctx.fillStyle = '#ef4444';
@@ -82,7 +112,6 @@ function updateFlappy() {
   bird.dy += bird.gravity; bird.y += bird.dy;
   ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(bird.x, bird.y, bird.radius, 0, Math.PI * 2); ctx.fill();
   if (bird.y + bird.radius > canvas.height || bird.y - bird.radius < 0) gameOver = true;
-
   frame++;
   if (frame % 105 === 0) {
     let gap = 95, topHeight = Math.floor(Math.random() * (canvas.height - gap - 80)) + 40;
@@ -98,10 +127,30 @@ function updateFlappy() {
   ctx.fillStyle = 'white'; ctx.font = 'bold 18px Arial'; ctx.fillText('Punkte: ' + score, 15, 30);
 }
 
+function updateSnake() {
+  frame++;
+  if (frame % 7 === 0) {
+    snakeDir = nextDir;
+    let head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+    if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height || snake.some(s => s.x === head.x && s.y === head.y)) {
+      gameOver = true;
+    } else {
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) { score++; spawnFood(); }
+      else snake.pop();
+    }
+  }
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(food.x + 2, food.y + 2, 16, 16);
+  snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? '#4ade80' : '#22c55e'; ctx.fillRect(s.x + 1, s.y + 1, 18, 18); });
+  ctx.fillStyle = 'white'; ctx.font = 'bold 18px Arial'; ctx.fillText('Punkte: ' + score, 15, 30);
+}
+
 function loop() {
   if (!gameRunning) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  currentGame === 'dino' ? updateDino() : updateFlappy();
+  if (currentGame === 'dino') updateDino();
+  else if (currentGame === 'flappy') updateFlappy();
+  else updateSnake();
   if (gameOver) { drawGameOver(); return; }
   requestAnimationFrame(loop);
 }
