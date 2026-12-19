@@ -8,16 +8,9 @@
       background: linear-gradient(135deg, #000000 0%, #000000 30%, #4a4a4a 70%, #4a4a4a 100%);
       background-size: 300% 300%;
       animation: schraegSchieben 20s ease-in-out infinite;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-      font-family: 'Arial Black', Gadget, sans-serif;
-      color: white;
-      position: relative;
-      overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      height: 100vh; margin: 0; font-family: 'Arial Black', Gadget, sans-serif;
+      color: white; position: relative; overflow: hidden;
     }
 
     @keyframes schraegSchieben {
@@ -29,33 +22,44 @@
     .menu-container { position: fixed; top: 15px; right: 20px; font-family: Arial, sans-serif; z-index: 100; }
     .dots-btn { background: none; border: none; color: #9ca3af; font-size: 26px; cursor: pointer; padding: 5px 10px; border-radius: 5px; }
     .dots-btn:hover { color: white; background: rgba(255, 255, 255, 0.1); }
-    .dropdown-menu { display: none; position: absolute; right: 0; top: 40px; background: #1f2937; border: 1px solid #374151; border-radius: 8px; min-width: 210px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden; }
-    .dropdown-menu button, .dropdown-menu a { width: 100%; padding: 12px 15px; background: none; border: none; color: white; text-align: left; cursor: pointer; font-size: 14px; display: block; text-decoration: none; box-sizing: border-box; }
+    .dropdown-menu { display: none; position: absolute; right: 0; top: 40px; background: #1f2937; border: 1px solid #374151; border-radius: 8px; min-width: 220px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden; }
+    .dropdown-menu button, .dropdown-menu a { width: 100%; padding: 11px 15px; background: none; border: none; color: white; text-align: left; cursor: pointer; font-size: 14px; display: block; text-decoration: none; box-sizing: border-box; }
     .dropdown-menu button:hover, .dropdown-menu a:hover { background: #374151; color: #38bdf8; }
 
-    /* Memory Karten-Grid */
-    #memoryBoard { display: none; grid-template-columns: repeat(4, 70px); gap: 10px; background: #111827; padding: 15px; border: 2px solid #38bdf8; border-radius: 8px; }
-    .mem-card { width: 70px; height: 70px; background: #374151; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 30px; cursor: pointer; user-select: none; }
+    .board-box { display: none; flex-direction: column; align-items: center; background: #111827; padding: 20px; border: 2px solid #38bdf8; border-radius: 8px; max-width: 92%; text-align: center; }
+
+    #memoryBoard { display: none; grid-template-columns: repeat(4, 65px); gap: 8px; background: #111827; padding: 15px; border: 2px solid #38bdf8; border-radius: 8px; }
+    .mem-card { width: 65px; height: 65px; background: #374151; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 28px; cursor: pointer; user-select: none; }
     .mem-card.open { background: #1f2937; border: 2px solid #38bdf8; box-sizing: border-box; }
     .mem-card.matched { background: #065f46; border: 2px solid #10b981; box-sizing: border-box; }
 
-    /* Schere, Stein, Papier */
-    #rpsBoard { display: none; flex-direction: column; align-items: center; background: #111827; padding: 25px; border: 2px solid #38bdf8; border-radius: 8px; max-width: 90%; text-align: center; }
-    .rps-btn { font-size: 1.5rem; padding: 12px 20px; margin: 6px; cursor: pointer; border-radius: 10px; border: 2px solid #374151; background: #1f2937; color: white; }
+    .rps-btn { font-size: 1.4rem; padding: 10px 18px; margin: 5px; cursor: pointer; border-radius: 10px; border: 2px solid #374151; background: #1f2937; color: white; }
     .rps-btn:hover { background: #374151; border-color: #38bdf8; }
+
+    .ttt-grid { display: grid; grid-template-columns: repeat(3, 80px); gap: 8px; margin: 10px 0; }
+    .ttt-cell { width: 80px; height: 80px; background: #1f2937; border: 2px solid #374151; border-radius: 8px; font-size: 36px; font-weight: bold; color: white; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+    .ttt-cell:hover { border-color: #38bdf8; }
+
+    .color-boxes { display: flex; gap: 15px; margin-bottom: 15px; }
+    .color-preview { width: 110px; height: 90px; border-radius: 8px; border: 2px solid #4b5563; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 12px; font-weight: bold; text-shadow: 0 1px 3px #000; }
+    .slider-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; width: 260px; font-size: 14px; }
+    .slider-row input { flex: 1; cursor: pointer; }
+    .action-btn { margin-top: 12px; padding: 8px 18px; background: #38bdf8; color: #000; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
 
   <div class="menu-container">
-    <button class="dots-btn" onclick="toggleMenu()">⋮</button>
+    <button class="dots-btn" onclick="toggleMenu()">&#8942;</button>
     <div id="dropdown" class="dropdown-menu">
       <button onclick="openGame('dino')">🦖 Dino Runner</button>
       <button onclick="openGame('flappy')">🐦 Flappy Bird</button>
       <button onclick="openGame('snake')">🐍 Snake</button>
       <button onclick="openGame('memory')">🃏 Memory</button>
       <button onclick="openGame('rps')">✌️ Schere, Stein, Papier</button>
-      <a href="https://youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">🕵️ Geheimes Spiel</a>
+      <button onclick="openGame('ttt')">❌ Tic Tac Toe</button>
+      <button onclick="openGame('color')">🎨 Farben erraten</button>
+      <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">🕵️ Geheimes Spiel</a>
     </div>
   </div>
 
@@ -71,7 +75,7 @@
       <p><strong>Angaben gemäß § 5 DDG:</strong><br>Elias Nasif Chamakhi<br>Thomas-Mann-Platz 6<br>09130 Chemnitz</p>
       <p><strong>Kontakt:</strong><br>Telefon: +49 15565452332<br>E-Mail: nasifchamakhi@gmail.com</p>
       <p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:</strong><br>Elias Nasif Chamakhi<br>Thomas-Mann-Platz 6<br>09130 Chemnitz</p>
-      <button onclick="document.getElementById('impressum-box').style.display='none';" style="margin-top: 15px; padding: 8px 16px; background: #38bdf8; color: #000; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Schließen</button>
+      <button onclick="document.getElementById('impressum-box').style.display='none';" class="action-btn">Schließen</button>
     </div>
   </div>
 
@@ -80,7 +84,8 @@
     <p id="game-hint" style="color: #9ca3af; font-size: 13px; margin-top: 0;">Steuerung</p>
     <canvas id="gameCanvas" width="600" height="300" style="background: #111827; border: 2px solid #38bdf8; border-radius: 8px; max-width: 95%;"></canvas>
     <div id="memoryBoard"></div>
-    <div id="rpsBoard">
+
+    <div id="rpsBoard" class="board-box">
       <div>
         <button class="rps-btn" onclick="spielenRPS('Schere')">✌️ Schere</button>
         <button class="rps-btn" onclick="spielenRPS('Stein')">✊ Stein</button>
@@ -89,9 +94,32 @@
       <div id="rps-ergebnis" style="font-size: 1.2rem; margin-top: 15px; font-weight: bold;">Wähle eine Option!</div>
       <p style="color: #9ca3af; margin-bottom: 0;">Punkte – Du: <span id="rps-du" style="color: white;">0</span> | Computer: <span id="rps-pc" style="color: white;">0</span></p>
     </div>
+
+    <div id="tttBoard" class="board-box">
+      <div id="tttGrid" class="ttt-grid"></div>
+      <div id="tttStatus" style="font-size: 1.1rem; font-weight: bold; margin-top: 8px;">Du bist ❌ – wähle ein Feld!</div>
+      <button onclick="initTTT()" class="action-btn">Neu starten</button>
+    </div>
+
+    <div id="colorBoard" class="board-box">
+      <div class="color-boxes">
+        <div id="targetColorBox" class="color-preview">Zielfarbe</div>
+        <div id="guessColorBox" class="color-preview">Deine Mischung</div>
+      </div>
+      <div class="slider-row"><span style="color:#f87171;width:45px;">Rot</span><input type="range" id="rRange" min="0" max="255" value="128" oninput="updateGuessColor()"><span id="rVal" style="width:30px;">128</span></div>
+      <div class="slider-row"><span style="color:#4ade80;width:45px;">Grün</span><input type="range" id="gRange" min="0" max="255" value="128" oninput="updateGuessColor()"><span id="gVal" style="width:30px;">128</span></div>
+      <div class="slider-row"><span style="color:#60a5fa;width:45px;">Blau</span><input type="range" id="bRange" min="0" max="255" value="128" oninput="updateGuessColor()"><span id="bVal" style="width:30px;">128</span></div>
+      <div id="colorResult" style="font-size: 1.1rem; font-weight: bold; margin-top: 10px;">Mische die Farbe links nach!</div>
+      <div>
+        <button onclick="checkColorGuess()" class="action-btn">Prüfen</button>
+        <button onclick="initColorGame()" class="action-btn" style="background:#374151;color:white;margin-left:6px;">Neue Farbe</button>
+      </div>
+    </div>
+
     <button onclick="closeGame()" style="margin-top: 15px; padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Spiel schließen</button>
   </div>
 
-  <script src="games.js?v=5"></script>
+  <script src="games.js?v=6"></script>
+  <script src="extragames.js?v=1"></script>
 </body>
 </html>
