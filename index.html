@@ -32,6 +32,12 @@
     .dropdown-menu { display: none; position: absolute; right: 0; top: 40px; background: #1f2937; border: 1px solid #374151; border-radius: 8px; min-width: 165px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); overflow: hidden; }
     .dropdown-menu button { width: 100%; padding: 12px 15px; background: none; border: none; color: white; text-align: left; cursor: pointer; font-size: 14px; display: block; }
     .dropdown-menu button:hover { background: #374151; color: #38bdf8; }
+
+    /* Memory Karten-Grid */
+    #memoryBoard { display: none; grid-template-columns: repeat(4, 70px); gap: 10px; background: #111827; padding: 15px; border: 2px solid #38bdf8; border-radius: 8px; }
+    .mem-card { width: 70px; height: 70px; background: #374151; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 30px; cursor: pointer; user-select: none; }
+    .mem-card.open { background: #1f2937; border: 2px solid #38bdf8; box-sizing: border-box; }
+    .mem-card.matched { background: #065f46; border: 2px solid #10b981; box-sizing: border-box; }
   </style>
 </head>
 <body>
@@ -42,6 +48,7 @@
       <button onclick="openGame('dino')">🦖 Dino Runner</button>
       <button onclick="openGame('flappy')">🐦 Flappy Bird</button>
       <button onclick="openGame('snake')">🐍 Snake</button>
+      <button onclick="openGame('memory')">🃏 Memory</button>
     </div>
   </div>
 
@@ -70,9 +77,10 @@
     <h2 id="game-title" style="font-family: 'Arial Black', Gadget, sans-serif; margin-bottom: 5px;">Spiel</h2>
     <p id="game-hint" style="color: #9ca3af; font-size: 13px; margin-top: 0;">Steuerung</p>
     <canvas id="gameCanvas" width="600" height="300" style="background: #111827; border: 2px solid #38bdf8; border-radius: 8px; max-width: 95%;"></canvas>
+    <div id="memoryBoard"></div>
     <button onclick="closeGame()" style="margin-top: 15px; padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Spiel schließen</button>
   </div>
 
- <script src="games.js?v=2"></script>
+  <script src="games.js?v=4"></script>
 </body>
 </html>
